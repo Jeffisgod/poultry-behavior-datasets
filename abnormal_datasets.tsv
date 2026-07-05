@@ -1,0 +1,8 @@
+id	year	behavior_type	species	modality	housing	age_start	age_end	size_description	annotation_type	cross_farm_split	code_available	data_availability	data_url	paper_doi	notes
+Mao22	2022	distress_vocalization	layer_hen	acoustic	stacked_cage			5336 audio clips	audio_labels	false	true	open	https://github.com/AnimalBehaviourVideoProcess/Poultry-Distress-Vocalization-Analysis	10.1098/rsif.2021.0921	One of the few fully open datasets; commercial stacked-cage farm; light-VGG11 baseline provided
+Has24	2024	distress_vocalization	broiler	acoustic				Not reported	audio_labels	false	true	open	https://github.com/mhassan1900/poultry-audio	10.1186/s40537-024-00985-8	Includes augmented noise robustness training data
+Li19	2021	feather_pecking;fighting	layer_hen	rgb	floor			Multi-class images	bbox	false	false	request		—	Reports feather pecking AP=63.38% and fighting AP=67.14%; reflects difficulty of event-level annotation
+Nas22	2022	lameness	broiler	rgb	floor		9,412 images / 400 videos / 100 birds	keypoint;class	false	false	request		10.1016/j.compag.2022.106931	DeepLabCut keypoints + CNN-LSTM; Acc=97.5%; limited cross-age/breed validation
+Fod23	2023	lameness	broiler	rgb;depth	floor			Not reported	keypoint;gait_score	false	false	request		10.1016/j.psj.2023.102787	Gait kinematics (hock angle, hock-foot distance, step height) linked to GS scores
+Wu26	2026	mortality	layer_hen	rgb;thermal	commercial			45000 hens / 4 continuous days	bbox	false	false	request		10.1016/j.inffus.2026.103787	Rare continuous multi-day commercial farm data; RGB+thermal dual stream
+Cua22	2022	disease_signs	broiler	acoustic				Not reported	audio_labels	false	false	request		10.1016/j.compag.2022.106740	Newcastle disease early detection via acoustic change; pre-clinical detection validated

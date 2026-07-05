@@ -1,0 +1,6 @@
+id	year	behavior_type	species	modality	housing	age_start	age_end	size_description	annotation_type	cross_farm_split	code_available	data_availability	data_url	paper_doi	notes
+Wan23	2023	multiple_behaviors	layer_hen	rgb	floor			Not reported	bbox;class	false	false	request		10.3389/fphy.2023.1139976	Compares multiple DL methods for behavior recognition; useful as general detection baseline
+Far21	2021	multiple_behaviors;pose	broiler	rgb	floor			Not reported	keypoint;class	false	false	request		10.1016/j.compag.2021.106391	Pose estimation + behavior classification; broiler keypoint annotation schema described
+Zho26	2026	heat_stress_behaviors	layer_hen	rgb	floor		20000 images / 300 hens	bbox;behavior_level	false	false	request		10.1016/j.compag.2026.111433	Multi-dimensional behavioral signature under heat stress; behavior-based level assessment model
+Yin26	2026	multiple_behaviors	muscovy_duck	rgb;iot	floor			Not reported	bbox;class	false	false	request		10.1016/j.compag.2026.111788	Multi-species extension; IoT-enhanced detection under varying lighting conditions
+Bao21	2021	mortality;disease_activity	broiler	imu	floor			Large-scale leg ring deployment	sensor_timeseries;class	false	false	request		10.3934/mbe.2021365	Wearable MPU6050 leg ring; mortality 100% / disease 95.6%; deployment feasibility discussed

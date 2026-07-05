@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Poultry Abnormal Behavior Datasets</title>
+  <meta name="description" content="A curated catalogue of publicly available datasets for intelligent detection of abnormal and general behaviors in poultry." />
+
+  <!-- DataTables + jQuery -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/datatables/1.10.21/css/jquery.dataTables.min.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/datatables/1.10.21/js/jquery.dataTables.min.js"></script>
+
+  <style>
+    /* ── Design tokens ─────────────────────────────────────────── */
+    :root {
+      --bg:        #F7F6F2;
+      --surface:   #FFFFFF;
+      --border:    #E0DDD5;
+      --text:      #1C1C1A;
+      --muted:     #6B6860;
+      --accent:    #2E6B3E;       /* deep agricultural green */
+      --accent-lt: #EAF3EC;
+      --warn:      #C05621;       /* amber-orange for gaps */
+      --tag-bg:    #EFF6F1;
+      --tag-text:  #2E6B3E;
+      --mono:      "JetBrains Mono", "Fira Code", monospace;
+      --sans:      "Inter", system-ui, sans-serif;
+      --radius:    6px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 15px;
+      line-height: 1.6;
+    }
+
+    /* ── Header ─────────────────────────────────────────────────── */
+    header {
+      background: var(--accent);
+      color: #fff;
+      padding: 48px 32px 40px;
+    }
+    header .eyebrow {
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      opacity: 0.7;
+      margin-bottom: 12px;
+    }
+    header h1 {
+      font-size: clamp(24px, 4vw, 40px);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      margin-bottom: 16px;
+    }
+    header p {
+      max-width: 680px;
+      opacity: 0.88;
+      font-size: 15px;
+      line-height: 1.7;
+    }
+    .header-links {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 24px;
+    }
+    .header-links a {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255,255,255,0.15);
+      color: #fff;
+      text-decoration: none;
+      padding: 7px 14px;
+      border-radius: var(--radius);
+      font-size: 13px;
+      font-weight: 500;
+      transition: background 0.15s;
+    }
+    .header-links a:hover { background: rgba(255,255,255,0.25); }
+
+    /* ── Stat bar ───────────────────────────────────────────────── */
+    .stat-bar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      gap: 0;
+      overflow-x: auto;
+    }
+    .stat {
+      flex: 1;
+      min-width: 120px;
+      padding: 20px 24px;
+      border-right: 1px solid var(--border);
+      text-align: center;
+    }
+    .stat:last-child { border-right: none; }
+    .stat .num {
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+    }
+    .stat .label {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    /* ── Main content ───────────────────────────────────────────── */
+    main { max-width: 1280px; margin: 0 auto; padding: 40px 24px 80px; }
+
+    .section-header {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      margin: 40px 0 16px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid var(--border);
+    }
+    .section-header h2 {
+      font-size: 18px;
+      font-weight: 700;
+    }
+    .section-desc {
+      color: var(--muted);
+      font-size: 13px;
+      margin-bottom: 16px;
+      max-width: 760px;
+    }
+
+    /* ── Filter chips ───────────────────────────────────────────── */
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+      align-items: center;
+    }
+    .filters label { font-size: 12px; color: var(--muted); margin-right: 4px; }
+    .chip {
+      padding: 4px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.12s;
+      color: var(--text);
+    }
+    .chip:hover, .chip.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    /* ── Tables ─────────────────────────────────────────────────── */
+    .table-wrap { overflow-x: auto; border-radius: var(--radius); border: 1px solid var(--border); }
+    table.dset {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--surface);
+      font-size: 13px;
+    }
+    table.dset thead th {
+      background: #F0EDE7;
+      padding: 10px 14px;
+      text-align: left;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted);
+      white-space: nowrap;
+      border-bottom: 1px solid var(--border);
+    }
+    table.dset tbody td {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+    table.dset tbody tr:last-child td { border-bottom: none; }
+    table.dset tbody tr:hover { background: var(--accent-lt); }
+
+    /* tags */
+    .tag {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 500;
+      background: var(--tag-bg);
+      color: var(--tag-text);
+      margin: 1px 2px;
+      white-space: nowrap;
+    }
+    .tag.modal-rgb    { background: #EBF4FF; color: #1D5FA3; }
+    .tag.modal-acoustic { background: #FFF3E0; color: #B34D00; }
+    .tag.modal-thermal { background: #FCE8E8; color: #A02020; }
+    .tag.modal-imu    { background: #F3E8FF; color: #6B2FA0; }
+    .tag.modal-rfid   { background: #E8F5E9; color: #2E7D32; }
+
+    .avail-open    { color: #2E6B3E; font-weight: 600; }
+    .avail-request { color: #C07C00; font-weight: 600; }
+    .avail-none    { color: #999; }
+
+    .id-code {
+      font-family: var(--mono);
+      font-size: 12px;
+      background: #F0EDE7;
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+
+    /* ── Gap section ────────────────────────────────────────────── */
+    .gap-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+    .gap-card {
+      background: #FFF8F5;
+      border: 1px solid #F0C4A8;
+      border-radius: var(--radius);
+      padding: 14px 16px;
+    }
+    .gap-card .gap-icon { font-size: 18px; margin-bottom: 6px; }
+    .gap-card .gap-title { font-size: 13px; font-weight: 600; color: var(--warn); }
+    .gap-card .gap-desc { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+    /* ── Footer ─────────────────────────────────────────────────── */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 28px 32px;
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      justify-content: space-between;
+    }
+    footer a { color: var(--accent); text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+
+    /* DataTables override */
+    .dataTables_wrapper .dataTables_filter input {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 5px 10px;
+      font-size: 13px;
+      outline: none;
+    }
+    .dataTables_wrapper .dataTables_filter input:focus { border-color: var(--accent); }
+    .dataTables_info, .dataTables_length, .dataTables_filter { font-size: 12px; color: var(--muted); }
+    .paginate_button { font-size: 12px !important; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="eyebrow">Companion resource · Poultry Behavior Monitoring Review 2026</div>
+  <h1>Poultry Abnormal Behavior<br>Dataset Catalogue</h1>
+  <p>
+    A curated catalogue of publicly available datasets for intelligent detection of
+    abnormal and general behaviors in poultry. Maintained as a living resource
+    to address the critical scarcity of open benchmarks in this field.
+  </p>
+  <div class="header-links">
+    <a href="https://github.com/YOUR_USERNAME/poultry-behavior-datasets">⭐ GitHub</a>
+    <a href="data/abnormal_datasets.tsv">⬇ Download TSV (Abnormal)</a>
+    <a href="data/general_datasets.tsv">⬇ Download TSV (General)</a>
+    <a href="#">📄 Review Paper</a>
+    <a href="https://github.com/YOUR_USERNAME/poultry-behavior-datasets/issues/new?template=add_dataset.md">➕ Add Dataset</a>
+  </div>
+</header>
+
+<!-- Stat bar -->
+<div class="stat-bar">
+  <div class="stat"><div class="num" id="cnt-abnormal">7</div><div class="label">Abnormal behavior datasets</div></div>
+  <div class="stat"><div class="num" id="cnt-general">5</div><div class="label">General behavior datasets</div></div>
+  <div class="stat"><div class="num" id="cnt-open">2</div><div class="label">Fully open (abnormal)</div></div>
+  <div class="stat"><div class="num">0</div><div class="label">Cross-farm splits provided</div></div>
+  <div class="stat"><div class="num">2008–2026</div><div class="label">Coverage period</div></div>
+</div>
+
+<main>
+
+  <!-- ── Abnormal behavior table ─────────────────────────────── -->
+  <div class="section-header">
+    <h2>🔴 Abnormal Behavior Datasets</h2>
+  </div>
+  <p class="section-desc">
+    Datasets with explicit annotations of abnormal behaviors: feather pecking, lameness, heat stress, panic/piling,
+    disease signs, mortality, or feeding/drinking anomalies. These are the primary benchmarks for the field.
+  </p>
+
+  <div class="filters" id="filters-abnormal">
+    <span style="font-size:12px;color:var(--muted);margin-right:4px;">Filter by modality:</span>
+    <span class="chip active" data-filter="all">All</span>
+    <span class="chip" data-filter="rgb">RGB</span>
+    <span class="chip" data-filter="acoustic">Acoustic</span>
+    <span class="chip" data-filter="thermal">Thermal</span>
+    <span class="chip" data-filter="imu">IMU / Wearable</span>
+  </div>
+
+  <div class="table-wrap">
+    <table class="dset" id="tbl-abnormal">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Year</th>
+          <th>Behavior</th>
+          <th>Species</th>
+          <th>Modality</th>
+          <th>Housing</th>
+          <th>Size</th>
+          <th>Annotation</th>
+          <th>Availability</th>
+          <th>Links</th>
+        </tr>
+      </thead>
+      <tbody id="tbody-abnormal"></tbody>
+    </table>
+  </div>
+
+  <!-- ── General behavior table ─────────────────────────────── -->
+  <div class="section-header" style="margin-top:56px;">
+    <h2>🟡 General Behavior Datasets</h2>
+  </div>
+  <p class="section-desc">
+    Datasets for normal or general poultry behaviors. Useful as pretraining bases or for transfer learning
+    to abnormal behavior detection. Annotations go beyond simple presence/absence labels.
+  </p>
+
+  <div class="table-wrap">
+    <table class="dset" id="tbl-general">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Year</th>
+          <th>Behavior</th>
+          <th>Species</th>
+          <th>Modality</th>
+          <th>Housing</th>
+          <th>Size</th>
+          <th>Annotation</th>
+          <th>Availability</th>
+          <th>Links</th>
+        </tr>
+      </thead>
+      <tbody id="tbody-general"></tbody>
+    </table>
+  </div>
+
+  <!-- ── Coverage gaps ───────────────────────────────────────── -->
+  <div class="section-header" style="margin-top:56px;">
+    <h2>⚠️ Coverage Gaps</h2>
+  </div>
+  <p class="section-desc">
+    Based on our review of 152 papers (2008–2026), the following behavior–modality combinations
+    currently have <strong>zero public datasets</strong>. These represent the highest-priority targets for community contribution.
+  </p>
+  <div class="gap-grid">
+    <div class="gap-card">
+      <div class="gap-icon">🪶</div>
+      <div class="gap-title">Feather pecking — event-level temporal labels</div>
+      <div class="gap-desc">Existing datasets use frame-level bbox; no dataset provides event onset/offset timestamps for pecking sequences.</div>
+    </div>
+    <div class="gap-card">
+      <div class="gap-icon">🦵</div>
+      <div class="gap-title">Lameness — multi-farm cross-validation splits</div>
+      <div class="gap-desc">All current lameness datasets use single-farm internal validation. Leave-one-farm-out splits do not exist.</div>
+    </div>
+    <div class="gap-card">
+      <div class="gap-icon">😱</div>
+      <div class="gap-title">Panic / piling events</div>
+      <div class="gap-desc">Extremely rare, high welfare impact. No public dataset captures crowd-panic or corner-piling sequences.</div>
+    </div>
+    <div class="gap-card">
+      <div class="gap-icon">🍽️</div>
+      <div class="gap-title">Feeding / drinking anomaly time-series</div>
+      <div class="gap-desc">Only 4 papers cover this behavior and none have released data. Long-term individual baseline sequences are needed.</div>
+    </div>
+    <div class="gap-card">
+      <div class="gap-icon">🌡️</div>
+      <div class="gap-title">Multimodal (RGB + Acoustic + Thermal simultaneously)</div>
+      <div class="gap-desc">No dataset provides synchronized multi-modal streams from the same flock/timepoint.</div>
+    </div>
+    <div class="gap-card">
+      <div class="gap-icon">🏭</div>
+      <div class="gap-title">Any dataset with leave-one-farm-out splits</div>
+      <div class="gap-desc">Cross-farm generalization is the field's #1 bottleneck, yet zero datasets provide predefined cross-farm evaluation splits.</div>
+    </div>
+  </div>
+
+</main>
+
+<footer>
+  <div>Maintained by [Your Lab Name] · Last updated July 2026 · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></div>
+  <div>
+    <a href="https://github.com/YOUR_USERNAME/poultry-behavior-datasets">GitHub</a> ·
+    <a href="https://github.com/YOUR_USERNAME/poultry-behavior-datasets/issues/new?template=add_dataset.md">Add a dataset</a> ·
+    <a href="CONTRIBUTING.md">Contributing guide</a>
+  </div>
+</footer>
+
+<script>
+// ── Inline dataset data (mirrors the TSV files) ─────────────────────────────
+const ABNORMAL = [
+  { id:"Mao22", year:2022, behavior:"Distress vocalization", species:"Layer hen", modality:"acoustic", housing:"Stacked cage", size:"5,336 clips", annotation:"Audio labels", avail:"open", paper:"https://doi.org/10.1098/rsif.2021.0921", data:"https://github.com/AnimalBehaviourVideoProcess/Poultry-Distress-Vocalization-Analysis" },
+  { id:"Has24", year:2024, behavior:"Distress vocalization", species:"Broiler", modality:"acoustic", housing:"—", size:"—", annotation:"Audio labels", avail:"open", paper:"https://doi.org/10.1186/s40537-024-00985-8", data:"https://github.com/mhassan1900/poultry-audio" },
+  { id:"Li19",  year:2021, behavior:"Feather pecking · Fighting", species:"Layer hen", modality:"rgb", housing:"Floor", size:"Multi-class images", annotation:"BBox", avail:"request", paper:"", data:"" },
+  { id:"Nas22", year:2022, behavior:"Lameness", species:"Broiler", modality:"rgb", housing:"Floor", size:"9,412 imgs / 400 videos / 100 birds", annotation:"Keypoints + class", avail:"request", paper:"https://doi.org/10.1016/j.compag.2022.106931", data:"" },
+  { id:"Fod23", year:2023, behavior:"Lameness / gait kinematics", species:"Broiler", modality:"rgb", housing:"Floor", size:"—", annotation:"Keypoints + gait score", avail:"request", paper:"https://doi.org/10.1016/j.psj.2023.102787", data:"" },
+  { id:"Wu26",  year:2026, behavior:"Mortality detection", species:"Layer hen", modality:"thermal", housing:"Commercial farm", size:"45,000 hens / 4 days", annotation:"BBox", avail:"request", paper:"https://doi.org/10.1016/j.inffus.2026.103787", data:"" },
+  { id:"Cua22", year:2022, behavior:"Disease signs (Newcastle)", species:"Broiler", modality:"acoustic", housing:"—", size:"—", annotation:"Audio labels", avail:"request", paper:"https://doi.org/10.1016/j.compag.2022.106740", data:"" },
+];
+
+const GENERAL = [
+  { id:"Wan23", year:2023, behavior:"Multiple behaviors", species:"Layer hen", modality:"rgb", housing:"Floor", size:"—", annotation:"BBox + class", avail:"request", paper:"https://doi.org/10.3389/fphy.2023.1139976", data:"" },
+  { id:"Far21", year:2021, behavior:"Pose / behaviors", species:"Broiler", modality:"rgb", housing:"Floor", size:"—", annotation:"Keypoints + class", avail:"request", paper:"https://doi.org/10.1016/j.compag.2021.106391", data:"" },
+  { id:"Zho26", year:2026, behavior:"Heat stress behaviors", species:"Layer hen", modality:"rgb", housing:"Floor", size:"20,000 imgs / 300 hens", annotation:"BBox + level", avail:"request", paper:"https://doi.org/10.1016/j.compag.2026.111433", data:"" },
+  { id:"Yin26", year:2026, behavior:"Multiple behaviors", species:"Muscovy duck", modality:"rgb", housing:"Floor", size:"—", annotation:"BBox + class", avail:"request", paper:"https://doi.org/10.1016/j.compag.2026.111788", data:"" },
+  { id:"Bao21", year:2021, behavior:"Mortality · Disease activity", species:"Broiler", modality:"imu", housing:"Floor", size:"Large-scale leg ring", annotation:"Sensor time-series", avail:"request", paper:"https://doi.org/10.3934/mbe.2021365", data:"" },
+];
+
+function availBadge(a) {
+  if (a==="open")    return '<span class="avail-open">✅ Open</span>';
+  if (a==="request") return '<span class="avail-request">⚠️ Request</span>';
+  return '<span class="avail-none">❌ N/A</span>';
+}
+
+const MODAL_CLASS = { rgb:"modal-rgb", acoustic:"modal-acoustic", thermal:"modal-thermal", imu:"modal-imu", rfid:"modal-rfid" };
+
+function modalTag(m) {
+  const cls = MODAL_CLASS[m] || "";
+  return `<span class="tag ${cls}">${m.toUpperCase()}</span>`;
+}
+
+function renderRow(d) {
+  const modals = d.modality.split(";").map(m => modalTag(m.trim())).join(" ");
+  const paperLink = d.paper ? `<a href="${d.paper}" target="_blank" rel="noopener">Paper</a>` : "—";
+  const dataLink  = d.data  ? `<a href="${d.data}"  target="_blank" rel="noopener">Data</a>`  : "—";
+  return `<tr data-modality="${d.modality}">
+    <td><span class="id-code">${d.id}</span></td>
+    <td>${d.year}</td>
+    <td>${d.behavior}</td>
+    <td>${d.species}</td>
+    <td>${modals}</td>
+    <td>${d.housing}</td>
+    <td style="font-size:12px;color:var(--muted)">${d.size}</td>
+    <td style="font-size:12px">${d.annotation}</td>
+    <td>${availBadge(d.avail)}</td>
+    <td style="white-space:nowrap">${paperLink} · ${dataLink}</td>
+  </tr>`;
+}
+
+document.getElementById("tbody-abnormal").innerHTML = ABNORMAL.map(renderRow).join("");
+document.getElementById("tbody-general").innerHTML  = GENERAL.map(renderRow).join("");
+
+// DataTables
+const tblA = $("#tbl-abnormal").DataTable({ pageLength: 25, order: [[1,"desc"]], columnDefs:[{orderable:false,targets:[8,9]}] });
+const tblG = $("#tbl-general").DataTable({ pageLength: 25, order: [[1,"desc"]], columnDefs:[{orderable:false,targets:[8,9]}] });
+
+// Filter chips
+document.querySelectorAll("#filters-abnormal .chip").forEach(chip => {
+  chip.addEventListener("click", () => {
+    document.querySelectorAll("#filters-abnormal .chip").forEach(c => c.classList.remove("active"));
+    chip.classList.add("active");
+    const f = chip.dataset.filter;
+    tblA.column(4).search(f === "all" ? "" : f).draw();
+  });
+});
+</script>
+</body>
+</html>
